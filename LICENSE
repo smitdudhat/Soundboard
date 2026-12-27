@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
--------------------------------------------------------------------------------
-
-This license covers the KeySound application code and the bundled demo sounds.
-
-The macOS virtual audio driver in drivers/mac/KeySoundMic.driver is a separate
-work: a renamed build of BlackHole by Existential Audio Inc., licensed under
-the GNU General Public License v3.0. See drivers/mac/LICENSE-driver.txt and
-drivers/mac/README.md.

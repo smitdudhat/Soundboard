@@ -1,0 +1,21 @@
+KeySound
+Copyright (c) 2026 Smit Dudhat
+
+The KeySound application code and the bundled demo sounds are released under
+the MIT License (see LICENSE).
+
+Third-party components
+----------------------
+
+KeySound Mic (drivers/mac/KeySoundMic.driver)
+  The macOS virtual audio driver is a separate work: a renamed build of
+  BlackHole by Existential Audio Inc., licensed under the GNU General Public
+  License v3.0. Its source is unmodified.
+  Source:  https://github.com/ExistentialAudio/BlackHole
+  License: drivers/mac/LICENSE-driver.txt
+  Details: drivers/mac/README.md
+
+VB-CABLE (Windows)
+  KeySound uses VB-CABLE by VB-Audio as its virtual microphone on Windows.
+  It is donationware, is not included in this repository, and is downloaded
+  from https://vb-audio.com/Cable/ during setup.

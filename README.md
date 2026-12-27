@@ -133,7 +133,7 @@ your real microphone and plays it into the same device, so the other app receive
 
 ## License
 
-KeySound is released under the [MIT License](LICENSE).
+KeySound is released under the [MIT License](LICENSE). Third-party components are listed in [NOTICE](NOTICE).
 
 The macOS virtual microphone, `drivers/mac/KeySoundMic.driver`, is a renamed build of
 [BlackHole](https://github.com/ExistentialAudio/BlackHole) by Existential Audio Inc. and is licensed
