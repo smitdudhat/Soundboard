@@ -51,7 +51,7 @@ Download the installer for your system from the [releases page](https://github.c
 
 ### Windows
 
-1. Run the installer. At the end it downloads and opens the official [VB-CABLE](https://vb-audio.com/Cable/) setup.
+1. Run the installer. At the end it asks whether to download and open the official [VB-CABLE](https://vb-audio.com/Cable/) setup; choose **Yes**.
 2. Click **Install Driver** in the VB-CABLE window, then restart your PC.
 
 > [!NOTE]
@@ -130,6 +130,28 @@ KeySound runs two audio outputs at once: one to the virtual microphone device an
 speakers or headphones. A virtual microphone is a loopback device: whatever is played into its
 output appears on its input, which other apps can select as a microphone. KeySound also captures
 your real microphone and plays it into the same device, so the other app receives one combined signal.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+Signing is being set up: releases up to 1.0.0 are unsigned. Signed Windows installers are built from this
+repository by the [Windows release workflow](.github/workflows/windows-release.yml) on GitHub-hosted runners.
+
+- **Committers and reviewers:** [contributors](https://github.com/smitdudhat/Soundboard/graphs/contributors)
+- **Approvers:** [repository owner](https://github.com/smitdudhat)
+
+### Privacy policy
+
+This program will not transfer any information to other networked systems unless specifically requested by
+the user or the person installing or operating it. The only network request KeySound makes is downloading the
+VB-CABLE driver from vb-audio.com on Windows, and only after you confirm it during setup or click **Install**.
+
+### Uninstalling
+
+- **Windows:** use **Settings → Apps → Installed apps → KeySound → Uninstall**. VB-CABLE is removed separately with its own setup program.
+- **macOS:** delete KeySound from Applications. To remove the virtual microphone, delete
+  `/Library/Audio/Plug-Ins/HAL/KeySoundMic.driver` and restart.
 
 ## License
 
