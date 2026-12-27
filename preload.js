@@ -12,6 +12,9 @@ contextBridge.exposeInMainWorld('api', {
   removeSound: (file) => ipcRenderer.invoke('sounds:remove', file),
   suspendShortcuts: (on) => ipcRenderer.invoke('shortcuts:suspend', on),
   micAccess: () => ipcRenderer.invoke('mic:access'),
+  getUpdate: () => ipcRenderer.invoke('update:get'),
+  applyUpdate: () => ipcRenderer.invoke('update:apply'),
+  onUpdate: (fn) => ipcRenderer.on('update:state', (_e, state) => fn(state)),
   onPlay: (fn) => ipcRenderer.on('play', (_e, id) => fn(id)),
   onStopAll: (fn) => ipcRenderer.on('stop-all', () => fn())
 });

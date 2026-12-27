@@ -12,7 +12,7 @@ name: Windows release
 #   Variable  SIGNPATH_POLICY_SLUG        Signing policy slug, e.g. release-signing
 # SignPath artifact configurations expected in that project:
 #   app        zip-file containing KeySound.exe (authenticode-sign)
-#   installer  zip-file containing the "KeySound Setup *.exe" installer (authenticode-sign)
+#   installer  zip-file containing the KeySound-Setup-*.exe installer (authenticode-sign)
 
 on:
   push:
@@ -77,7 +77,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: installer-unsigned
-          path: dist/KeySound Setup *.exe
+          path: dist/KeySound-Setup-*.exe
 
       - name: Sign installer with SignPath
         if: env.SIGN == 'true'
@@ -100,8 +100,10 @@ jobs:
           name: installer-signed
           path: signed-installer
 
-      # 3. On a version tag, attach the installer to the GitHub release.
-      - name: Attach to release
+      # 3. On a version tag, attach the installer and the update manifest to a DRAFT
+      #    release. Nothing reaches users (or the in-app updater) until the draft is
+      #    published by hand on GitHub.
+      - name: Attach to draft release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         env:
@@ -110,6 +112,8 @@ jobs:
           DIR=dist
           if [ "$SIGN" = "true" ]; then DIR=signed-installer; fi
           VERSION="${GITHUB_REF_NAME#v}"
-          cp "$DIR/KeySound Setup $VERSION.exe" "KeySound-Setup-$VERSION.exe"
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "KeySound $VERSION" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" "KeySound-Setup-$VERSION.exe" --clobber
+          mkdir -p release
+          cp "$DIR/KeySound-Setup-$VERSION.exe" release/
+          node tools/make-update-manifest.js "release/KeySound-Setup-$VERSION.exe" "$VERSION" release/latest.yml
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "KeySound $VERSION" --notes "Release notes pending."
+          gh release upload "$GITHUB_REF_NAME" "release/KeySound-Setup-$VERSION.exe" release/latest.yml --clobber

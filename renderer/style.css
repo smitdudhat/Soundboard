@@ -285,6 +285,9 @@ h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.2px; }
 .banner.ok .dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--ok); }
 .banner .close { margin-left: auto; border: none; background: none; color: var(--faint); cursor: pointer; font-size: 15px; }
 .banner .close:hover { color: var(--text); }
+.banner.update .btn { margin-left: auto; flex: none; }
+.banner.update .btn[hidden] { display: none; }
+.banner[hidden] { display: none; }
 .banner-title { font-weight: 650; font-size: 13.5px; margin-bottom: 2px; }
 .banner-sub { color: var(--muted); margin-bottom: 10px; }
 .steps { display: flex; flex-direction: column; gap: 7px; }

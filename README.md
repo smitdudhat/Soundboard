@@ -145,8 +145,14 @@ repository by the [Windows release workflow](.github/workflows/windows-release.y
 ### Privacy policy
 
 This program will not transfer any information to other networked systems unless specifically requested by
-the user or the person installing or operating it. The only network request KeySound makes is downloading the
-VB-CABLE driver from vb-audio.com on Windows, and only after you confirm it during setup or click **Install**.
+the user or the person installing or operating it. KeySound makes only these network requests:
+
+- **Update check.** KeySound asks GitHub (this repository's releases) whether a newer version exists, at start
+  and every few hours. On Windows a newer version is downloaded from GitHub and installed the next time the
+  app restarts; on macOS the app only shows a notice with a download link. No personal data is sent. Turn it
+  off any time from the tray icon menu: **Check for updates automatically**.
+- **VB-CABLE download.** On Windows, the VB-CABLE driver is downloaded from vb-audio.com, and only after you
+  confirm it during setup or click **Install**.
 
 ### Uninstalling
 

@@ -253,6 +253,21 @@ function applyVolumes() {
   micGain.gain.value = cfg.micVolume;
 }
 
+function paintUpdate(update) {
+  const bar = $('updateBar');
+  bar.hidden = !update;
+  if (!update) return;
+  const text = $('updateText');
+  const btn = $('updateBtn');
+  text.textContent = '';
+  const name = document.createElement('b');
+  name.textContent = 'KeySound ' + update.version;
+  text.append(name, update.state === 'ready' ? ' is ready to install.'
+    : update.state === 'downloading' ? ' is downloading…' : ' is available.');
+  btn.hidden = update.state === 'downloading';
+  btn.textContent = update.state === 'ready' ? 'Restart and update' : 'Download';
+}
+
 function setMicNote(text) {
   const note = $('micNote');
   note.textContent = text;
@@ -659,6 +674,9 @@ async function init() {
 
   api.onPlay(play);
   api.onStopAll(stopAll);
+  api.onUpdate(paintUpdate);
+  api.getUpdate().then(paintUpdate);
+  $('updateBtn').addEventListener('click', () => api.applyUpdate());
 
   // Device names are only visible once microphone access is granted.
   if (await api.micAccess()) {

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, globalShortcut, dialog, systemPreferences, shell, Tray, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, globalShortcut, dialog, systemPreferences, shell, Tray, Menu, nativeImage, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -32,6 +32,7 @@ const defaultConfig = () => ({
   micVolume: 1,
   stopHotkey: '',
   theme: 'system',
+  autoUpdate: true,
   demoSeeded: false,
   cableOffered: false
 });
@@ -112,6 +113,18 @@ function createTray() {
     { label: 'Open KeySound', click: showWindow },
     { label: 'Stop all sounds', click: () => send('stop-all') },
     { type: 'separator' },
+    {
+      label: 'Check for updates automatically',
+      type: 'checkbox',
+      checked: config.autoUpdate !== false,
+      click: (item) => {
+        config.autoUpdate = item.checked;
+        fs.mkdirSync(dataDir(), { recursive: true });
+        fs.writeFileSync(configPath(), JSON.stringify(config, null, 2));
+        if (item.checked) checkForUpdates();
+      }
+    },
+    { type: 'separator' },
     { label: 'Quit KeySound', click: () => { quitting = true; app.quit(); } }
   ]));
   if (!mac) tray.on('click', showWindow);
@@ -177,6 +190,73 @@ async function installCableOnly() {
   app.quit();
 }
 
+/* ---------- updates ---------- */
+// Windows: new versions are downloaded from the GitHub releases of this project and
+// installed when the app restarts. macOS: the app is not signed with a Developer ID,
+// so it cannot replace itself; it only tells the user that a new version exists.
+const RELEASES_API = 'https://api.github.com/repos/smitdudhat/Soundboard/releases/latest';
+const RELEASES_PAGE = 'https://github.com/smitdudhat/Soundboard/releases/latest';
+let updateState = null; // { state: 'available' | 'ready', version }
+let autoUpdater = null;
+
+function setUpdateState(state) {
+  updateState = state;
+  send('update:state', state);
+}
+
+function isNewer(candidate, current) {
+  const a = String(candidate).replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const b = String(current).split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+  }
+  return false;
+}
+
+async function checkForUpdates() {
+  if (!app.isPackaged || SMOKE || config.autoUpdate === false) return;
+  if (updateState && updateState.state === 'ready') return;
+  try {
+    if (process.platform === 'win32') {
+      if (!autoUpdater) {
+        autoUpdater = require('electron-updater').autoUpdater;
+        // Set here rather than through app-update.yml, which the two-step Windows build does not ship.
+        autoUpdater.setFeedURL({ provider: 'github', owner: 'smitdudhat', repo: 'Soundboard' });
+        autoUpdater.autoDownload = true;
+        autoUpdater.autoInstallOnAppQuit = true;
+        autoUpdater.on('update-available', (info) => setUpdateState({ state: 'downloading', version: info.version }));
+        autoUpdater.on('update-downloaded', (info) => setUpdateState({ state: 'ready', version: info.version }));
+        autoUpdater.on('error', (err) => {
+          console.warn('Update failed:', err.message);
+          if (updateState && updateState.state === 'downloading') {
+            setUpdateState({ state: 'available', version: updateState.version });
+          }
+        });
+      }
+      await autoUpdater.checkForUpdates();
+    } else {
+      const res = await net.fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } });
+      if (!res.ok) return;
+      const tag = (await res.json()).tag_name;
+      if (/^v?\d+\.\d+\.\d+$/.test(tag || '') && isNewer(tag, app.getVersion())) {
+        setUpdateState({ state: 'available', version: tag.replace(/^v/, '') });
+      }
+    }
+  } catch (err) {
+    console.warn('Update check failed:', err.message);
+  }
+}
+
+ipcMain.handle('update:get', () => updateState);
+ipcMain.handle('update:apply', () => {
+  if (updateState && updateState.state === 'ready' && autoUpdater) {
+    quitting = true;
+    autoUpdater.quitAndInstall(true, true);
+  } else {
+    shell.openExternal(RELEASES_PAGE);
+  }
+});
+
 ipcMain.handle('cable:install', async () => {
   if (SMOKE) return { ok: false, message: 'Skipped in self-test.' };
   try {
@@ -195,7 +275,8 @@ ipcMain.handle('cable:install', async () => {
 ipcMain.handle('config:get', () => config);
 ipcMain.handle('sounds:demos', () => importFiles(demoFiles()));
 ipcMain.handle('config:save', (_e, next) => {
-  config = { ...defaultConfig(), ...next };
+  // autoUpdate is owned by the tray menu, not the window.
+  config = { ...defaultConfig(), ...next, autoUpdate: config.autoUpdate };
   fs.mkdirSync(dataDir(), { recursive: true });
   fs.writeFileSync(configPath(), JSON.stringify(config, null, 2));
   return registerShortcuts();
@@ -330,6 +411,12 @@ if (!app.requestSingleInstanceLock()) {
     createWindow();
     if (!SMOKE || process.env.KEYSOUND_SMOKE_TRAY) createTray();
     registerShortcuts();
+    if (SMOKE && process.env.KEYSOUND_SMOKE_UPDATE) {
+      const [state, version] = process.env.KEYSOUND_SMOKE_UPDATE.split(':');
+      updateState = { state, version };
+    }
+    setTimeout(checkForUpdates, 10 * 1000);
+    setInterval(checkForUpdates, 6 * 60 * 60 * 1000);
     app.on('activate', () => {
       showWindow();
     });

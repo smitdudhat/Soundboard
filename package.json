@@ -1,7 +1,7 @@
 {
   "name": "keysound",
   "productName": "KeySound",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Hotkey soundboard that plays sounds into a virtual microphone",
   "keywords": [
     "soundboard",
@@ -60,11 +60,22 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    }
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "KeySound-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "smitdudhat",
+        "repo": "Soundboard"
+      }
+    ]
   },
   "devDependencies": {
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }
