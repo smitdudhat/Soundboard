@@ -40,7 +40,7 @@ jobs:
 
       # 1. Package the app without building the installer yet.
       - name: Package app
-        run: npx electron-builder --win --x64 --dir
+        run: npx electron-builder --win --x64 --dir --publish never
 
       - name: Upload unsigned app
         id: unsigned-app
@@ -70,7 +70,7 @@ jobs:
         run: |
           APP_DIR=dist/win-unpacked
           if [ "$SIGN" = "true" ]; then APP_DIR=signed-app; fi
-          npx electron-builder --win nsis --x64 --prepackaged "$APP_DIR"
+          npx electron-builder --win nsis --x64 --prepackaged "$APP_DIR" --publish never
 
       - name: Upload unsigned installer
         id: unsigned-installer
