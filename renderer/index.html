@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:">
+  <title>KeySound</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand drag">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">KeySound</div>
+        <div id="status" class="status"><i></i><span>Starting…</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Virtual mic <span>others hear this</span></div>
+      <select id="output"></select>
+      <div class="slider-row">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <input id="masterVolume" type="range" min="0" max="1.5" step="0.01" title="Sound volume sent to the virtual mic">
+        <span class="val" id="masterVolumeVal"></span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Monitor <span>you hear this</span></div>
+      <select id="monitor"></select>
+      <div class="slider-row">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
+        <input id="monitorVolume" type="range" min="0" max="1.5" step="0.01" title="Sound volume in your headphones">
+        <span class="val" id="monitorVolumeVal"></span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        My microphone
+        <label class="switch" title="Mix your real voice into the virtual mic">
+          <input id="micEnabled" type="checkbox"><b></b>
+        </label>
+      </div>
+      <select id="mic"></select>
+      <div class="slider-row">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <input id="micVolume" type="range" min="0" max="2" step="0.01" title="Your voice volume sent to the virtual mic">
+        <span class="val" id="micVolumeVal"></span>
+      </div>
+    </div>
+
+    <div class="section bottom">
+      <div class="section-title">Stop-all key</div>
+      <button id="stopHotkey" class="hotkey wide"></button>
+    </div>
+
+    <div id="theme" class="segmented" title="Appearance">
+      <button data-theme="system">Auto</button>
+      <button data-theme="light">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg>
+        Light
+      </button>
+      <button data-theme="dark">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500z"/></svg>
+        Dark
+      </button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="toolbar drag">
+      <div class="title">
+        <h1>Sounds</h1>
+        <span id="count" class="count"></span>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="Search sounds" spellcheck="false">
+      </div>
+      <button id="stopAll" class="btn ghost">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
+        Stop all
+      </button>
+      <button id="addSounds" class="btn primary">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add sounds
+      </button>
+    </div>
+
+    <section id="banner" class="banner" hidden></section>
+
+    <div id="grid" class="grid"></div>
+
+    <div id="empty" class="empty" hidden>
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+      </div>
+      <h2>Add your first sound</h2>
+      <p>Drop audio files anywhere in this window, or browse for them.<br>Then give each sound a key and press it any time, in any app.</p>
+      <div class="empty-actions">
+        <button id="emptyAdd" class="btn primary big">Browse files</button>
+        <button id="emptyDemos" class="btn big">Add demo sounds</button>
+      </div>
+      <div class="formats">MP3 · WAV · OGG · M4A · FLAC</div>
+    </div>
+  </main>
+
+  <div class="drop-overlay"><div>Drop to add sounds</div></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

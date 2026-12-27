@@ -1,0 +1,70 @@
+{
+  "name": "keysound",
+  "productName": "KeySound",
+  "version": "1.0.0",
+  "description": "Hotkey soundboard that plays sounds into a virtual microphone",
+  "keywords": [
+    "soundboard",
+    "hotkeys",
+    "virtual-microphone",
+    "electron",
+    "discord",
+    "macos",
+    "windows"
+  ],
+  "homepage": "https://github.com/smitdudhat/Soundboard#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smitdudhat/Soundboard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/smitdudhat/Soundboard/issues"
+  },
+  "main": "main.js",
+  "author": "Smit Dudhat",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.keysound.app",
+    "productName": "KeySound",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "demo-sounds/**/*"
+    ],
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon-mac.png",
+      "extraResources": [
+        {
+          "from": "drivers/mac",
+          "to": "drivers"
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "category": "public.app-category.utilities",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "KeySound mixes your microphone with your sounds so others can hear both."
+      }
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon-win.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
