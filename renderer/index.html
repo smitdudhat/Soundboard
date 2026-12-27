@@ -26,6 +26,10 @@
         <input id="masterVolume" type="range" min="0" max="1.5" step="0.01" title="Sound volume sent to the virtual mic">
         <span class="val" id="masterVolumeVal"></span>
       </div>
+      <div class="meter" title="What KeySound is sending to the virtual mic right now (your sounds and your voice)">
+        <span>Sending</span>
+        <div class="meter-track"><i id="sendLevel"></i></div>
+      </div>
     </div>
 
     <div class="section">
@@ -51,6 +55,7 @@
         <input id="micVolume" type="range" min="0" max="2" step="0.01" title="Your voice volume sent to the virtual mic">
         <span class="val" id="micVolumeVal"></span>
       </div>
+      <div id="micNote" class="note" hidden></div>
     </div>
 
     <div class="section bottom">

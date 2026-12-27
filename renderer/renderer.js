@@ -2,6 +2,7 @@
 const api = window.api;
 const isMac = api.platform === 'darwin';
 const VIRTUAL = /keysound mic|cable input|vb-audio|blackhole|voicemeeter|loopback audio|soundflower/i;
+const PREFERRED = /keysound mic|cable input|blackhole 2ch/i;
 const VIRTUAL_ANY = /keysound mic|cable|vb-audio|blackhole|voicemeeter|loopback audio|soundflower/i;
 
 const $ = (id) => document.getElementById(id);
@@ -31,6 +32,11 @@ function buildEngines() {
   micGain = cable.ctx.createGain();
   micGain.connect(cable.ctx.destination);
   micNode = null;
+  // Taps everything sent to the virtual mic (sounds + voice) for the level meter.
+  cable.analyser = cable.ctx.createAnalyser();
+  cable.analyser.fftSize = 1024;
+  cable.gain.connect(cable.analyser);
+  micGain.connect(cable.analyser);
 }
 buildEngines();
 
@@ -93,7 +99,7 @@ async function refreshDevices() {
   const current = resolve(outs, cfg.output);
   if (!current || !VIRTUAL.test(current.label)) {
     // Nothing usable chosen yet: switch to a virtual cable as soon as one exists.
-    const auto = outs.find((d) => VIRTUAL.test(d.label));
+    const auto = outs.find((d) => PREFERRED.test(d.label)) || outs.find((d) => VIRTUAL.test(d.label));
     if (auto) {
       cfg.output = { id: auto.deviceId, label: auto.label };
       saveSoon();
@@ -247,35 +253,69 @@ function applyVolumes() {
   micGain.gain.value = cfg.micVolume;
 }
 
+function setMicNote(text) {
+  const note = $('micNote');
+  note.textContent = text;
+  note.hidden = !text;
+}
+
+async function openMic(deviceId) {
+  return navigator.mediaDevices.getUserMedia({
+    audio: {
+      deviceId: deviceId ? { exact: deviceId } : undefined,
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false
+    }
+  });
+}
+
 async function applyMic() {
   if (micNode) { micNode.disconnect(); micNode = null; }
   if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
+  if (!cfg.micEnabled) return setMicNote('');
   // Never send the live mic to real speakers: that only causes echo and feedback.
-  if (!cfg.micEnabled || !cable.on || !cable.virtual) return;
+  if (!cable.on || !cable.virtual) return setMicNote('Your voice is added once the virtual mic is set up.');
   const chosen = resolve(ins, cfg.mic);
   try {
-    micStream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        deviceId: chosen ? { exact: chosen.deviceId } : undefined,
-        echoCancellation: false,
-        noiseSuppression: false,
-        autoGainControl: false
-      }
-    });
-    const label = micStream.getAudioTracks()[0].label;
-    if (VIRTUAL_ANY.test(label)) {
+    micStream = await openMic(chosen && chosen.deviceId);
+    if (VIRTUAL_ANY.test(micStream.getAudioTracks()[0].label)) {
       // The system default mic is the virtual cable itself: mixing it would feed back.
+      // Use the first real microphone instead.
       micStream.getTracks().forEach((t) => t.stop());
       micStream = null;
-      return;
+      if (!ins.length) return setMicNote('No real microphone found. Plug one in or pick it above.');
+      micStream = await openMic(ins[0].deviceId);
     }
     micNode = cable.ctx.createMediaStreamSource(micStream);
     micNode.connect(micGain);
     cable.ctx.resume();
+    setMicNote('');
   } catch (err) {
     console.warn('Microphone unavailable', err.message);
+    micStream = null;
+    setMicNote(/denied|permission|notallowed/i.test(err.name + err.message)
+      ? (isMac ? 'Microphone access is blocked. Allow KeySound under System Settings → Privacy & Security → Microphone.'
+        : 'Microphone access is blocked. Turn on "Let desktop apps access your microphone" in Windows Settings → Privacy & security → Microphone.')
+      : 'Could not open the microphone (' + err.message + '). Pick another one above.');
   }
 }
+
+// Level meter: shows what KeySound is sending to the virtual mic right now.
+const meterData = new Float32Array(1024);
+let meterLevel = 0;
+setInterval(() => {
+  const bar = $('sendLevel');
+  if (!bar || document.hidden) return;
+  let peak = 0;
+  if (cable.on && cable.analyser) {
+    cable.analyser.getFloatTimeDomainData(meterData);
+    for (const v of meterData) peak = Math.max(peak, Math.abs(v));
+  }
+  meterLevel = Math.max(peak, meterLevel * 0.8);
+  bar.style.width = Math.min(100, Math.round(Math.sqrt(meterLevel) * 100)) + '%';
+  bar.classList.toggle('hot', meterLevel > 0.95);
+}, 60);
 
 /* ---------- playback ---------- */
 

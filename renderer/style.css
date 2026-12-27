@@ -186,6 +186,13 @@ input[type="range"]::-webkit-slider-thumb {
 }
 input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 
+.meter { display: flex; align-items: center; gap: 10px; color: var(--faint); font-size: 11px; }
+.meter-track { flex: 1; height: 6px; border-radius: 6px; background: var(--line-2); overflow: hidden; }
+.meter-track i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--ok); transition: width 0.06s linear; }
+.meter-track i.hot { background: var(--danger); }
+.note { padding: 8px 10px; border-radius: 8px; font-size: 11.5px; line-height: 1.4; color: var(--text); background: rgba(255, 190, 85, 0.14); border: 1px solid rgba(255, 190, 85, 0.4); }
+.note[hidden] { display: none; }
+
 .switch { position: relative; display: inline-flex; cursor: pointer; }
 .switch input { position: absolute; opacity: 0; inset: 0; }
 .switch b {

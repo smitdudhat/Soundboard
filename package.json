@@ -1,7 +1,7 @@
 {
   "name": "keysound",
   "productName": "KeySound",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Hotkey soundboard that plays sounds into a virtual microphone",
   "keywords": [
     "soundboard",

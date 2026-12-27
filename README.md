@@ -40,8 +40,8 @@ Download the installer for your system from the [releases page](https://github.c
 
 | System | File | Virtual microphone |
 | --- | --- | --- |
-| macOS (Intel) | `KeySound-1.0.0.dmg` | **KeySound Mic**, installed by the app on first launch |
-| Windows 10/11 (64-bit) | `KeySound-Setup-1.0.0.exe` | **VB-CABLE**, set up by the installer |
+| macOS (Intel) | `KeySound-x.y.z.dmg` | **KeySound Mic**, installed by the app on first launch |
+| Windows 10/11 (64-bit) | `KeySound-Setup-x.y.z.exe` | **VB-CABLE**, set up by the installer |
 
 ### macOS
 
@@ -82,7 +82,8 @@ typing in other apps. Numpad keys, F13–F24, or combinations with Ctrl / Shift 
 | --- | --- |
 | Status says **Setup needed** | Click **Install** in the banner and finish the setup. On Windows, restart after installing VB-CABLE. |
 | You hear the sound but others do not | Make sure the other app's microphone is the virtual one, and that noise suppression is off. |
-| Others hear the sounds but not your voice | Turn on **My microphone** in the sidebar and pick your real microphone. |
+| Not sure where the sound gets lost | Watch the **Sending** meter under "Virtual mic". If it moves when you talk or play a sound, KeySound is doing its part and the other app's microphone setting is the problem. |
+| Others hear the sounds but not your voice | Turn on **My microphone** in the sidebar and pick your real microphone. A note appears there if the microphone is blocked. |
 | A key badge shows ⚠ | Another app or the system already uses that key. Pick a different one. |
 | No sound anywhere after plugging in a device | KeySound reconnects by itself within a few seconds. If not, quit from the tray icon and reopen. |
 
